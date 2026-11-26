@@ -4,6 +4,10 @@ Bu dosya eklenti kaynakları ve oynatma kabulünü izler.
 
 ## Açık
 
+- [ ] 2026-11-26: `(Arcana Drama) Bamcle` (`ArcanaBamcle` v1 `f93847a1`, 17 KB) yerel olarak derlendi ve `tools/validate_repo.py --preview` geçti (`plugins=21, valid=true`); yayın öncesi orijinal CloudStream + güncel ArcanaDrama Play oynatma kabulü bekliyor.
+- [ ] 2026-11-26: WioDrama 1. parti aday eklentileri (`ArcanaFreeDrama` v1 `b07aaf0a`, `ArcanaShortMax` v1 `237d1612`, `ArcanaDramaBox` v1 `9a873606`, `ArcanaTryDrama` v1 `6ecc13ac`, `ArcanaNetShort` v1 `fd9e6d30`) yerel olarak derlendi ve `tools/validate_repo.py --preview` geçti (`plugins=20, valid=true`); yayın öncesi orijinal CloudStream + güncel ArcanaDrama Play oynatma kabulü bekliyor.
+- [ ] 2026-11-26: WioDrama 2. parti 11 aday eklentisi (`ArcanaDmaxDrama`, `ArcanaGreatDrama`, `ArcanaHiDrama`, `ArcanaLoveDrama`, `ArcanaMicroDrama`, `ArcanaMinuteDrama`, `ArcanaMuseDrama`, `ArcanaMyDrama`, `ArcanaOiDrama`, `ArcanaShotShort`, `ArcanaWioShort`) yerel olarak derlendi ve `tools/validate_repo.py --preview` geçti (`plugins=32, valid=true`); yayın öncesi orijinal CloudStream + güncel ArcanaDrama Play oynatma kabulü bekliyor.
+
 
 
 

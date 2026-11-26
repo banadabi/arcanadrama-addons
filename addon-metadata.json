@@ -226,5 +226,277 @@
     "tvTypes": [
       "TvSeries"
     ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaFreeDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) FreeDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaShortMax",
+    "language": "tr",
+    "name": "(Arcana Drama) ShortMax",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaDramaBox",
+    "language": "tr",
+    "name": "(Arcana Drama) DramaBox",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaTryDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) TryDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaNetShort",
+    "language": "tr",
+    "name": "(Arcana Drama) NetShort",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaBamcle",
+    "language": "tr",
+    "name": "(Arcana Drama) Bamcle",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaDmaxDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) DmaxDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaGreatDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) GreatDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaHiDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) HiDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaLoveDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) LoveDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaMicroDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) MicroDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaMinuteDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) MinuteDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaMuseDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) MuseDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaMyDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) MyDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "",
+    "internalName": "ArcanaOiDrama",
+    "language": "tr",
+    "name": "(Arcana Drama) OiDrama",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe altyazı.",
+    "internalName": "ArcanaShotShort",
+    "language": "tr",
+    "name": "(Arcana Drama) ShotShort",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaWioShort",
+    "language": "tr",
+    "name": "(Arcana Drama) WioShort",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
   }
 ]

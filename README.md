@@ -25,6 +25,23 @@ https://raw.githubusercontent.com/banadabi/arcanadrama-addons/main/repo.json
 | (Arcana Drama) AnyShort | 3 | Türkçe altyazı. |
 | (Arcana Drama) MiniDiziİzle | 1 | Türkçe altyazı. |
 | (Arcana Drama) LiderDrama | 29 | Türkçe altyazı. |
+| (Arcana Drama) FreeDrama | 1 | Türkçe altyazı. |
+| (Arcana Drama) ShortMax | 1 | Türkçe altyazı. |
+| (Arcana Drama) DramaBox | 1 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) TryDrama | 1 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) NetShort | 1 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) Bamcle | 1 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) DmaxDrama | 1 | |
+| (Arcana Drama) GreatDrama | 1 | |
+| (Arcana Drama) HiDrama | 1 | |
+| (Arcana Drama) LoveDrama | 1 | |
+| (Arcana Drama) MicroDrama | 1 | |
+| (Arcana Drama) MinuteDrama | 1 | Türkçe altyazı. |
+| (Arcana Drama) MuseDrama | 1 | Türkçe altyazı. |
+| (Arcana Drama) MyDrama | 1 | Türkçe altyazı. |
+| (Arcana Drama) OiDrama | 1 | |
+| (Arcana Drama) ShotShort | 1 | Türkçe altyazı. |
+| (Arcana Drama) WioShort | 1 | Türkçe dublaj ve Türkçe altyazı. |
 
 ## Lisans
 
