@@ -25,7 +25,7 @@ https://raw.githubusercontent.com/banadabi/arcanadrama-addons/main/repo.json
 | (Arcana Drama) AnyShort | 3 | Türkçe altyazı. |
 | (Arcana Drama) MiniDiziİzle | 1 | Türkçe altyazı. |
 | (Arcana Drama) LiderDrama | 29 | Türkçe altyazı. |
-| (Arcana Drama) WaveTR | 3 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) WaveTR | 4 | Türkçe dublaj ve Türkçe altyazı. |
 
 ## Lisans
 
