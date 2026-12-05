@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/banadabi/arcanadrama-addons/main/repo.json
 | (Arcana Drama) OiDrama | 1 | |
 | (Arcana Drama) ShotShort | 1 | Türkçe altyazı. |
 | (Arcana Drama) WioShort | 1 | Türkçe dublaj ve Türkçe altyazı. |
-| (Arcana Drama) WaveTR | 3 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) WaveTR | 4 | Türkçe dublaj ve Türkçe altyazı. |
 
 ## Lisans
 

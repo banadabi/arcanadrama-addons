@@ -1,6 +1,7 @@
 package dev.arcana.dramawavetr
 
 import java.net.URI
+import java.text.Normalizer
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,23 +21,45 @@ internal data class WaveTitle(
     val tags: List<String>,
 )
 
-internal data class WaveCatalog(val titles: List<WaveTitle>, val categories: List<String>) {
+internal data class WaveCategory(val slug: String, val name: String, val declaredSize: Int)
+
+internal class WaveCatalog(
+    val titles: List<WaveTitle>,
+    val categories: List<WaveCategory>,
+    private val rankings: Map<String, List<String>>,
+) {
     private val bySlug = titles.associateBy(WaveTitle::slug)
+    private val byGenre by lazy {
+        buildMap<String, MutableList<WaveTitle>> {
+            for (item in titles) {
+                for (genre in item.tags.map(::categorySlug).filter(String::isNotEmpty).distinct()) {
+                    getOrPut(genre) { mutableListOf() }.add(item)
+                }
+            }
+        }
+    }
 
     fun title(slug: String) = bySlug[slug]
 
-    fun inCategory(category: String) = titles.filter { title ->
-        title.tags.any { it.lowercase(TURKISH) == category.lowercase(TURKISH) }
-    }
+    fun inCategory(slug: String): List<WaveTitle> = byGenre[slug].orEmpty()
+
+    fun ranking(period: String): List<WaveTitle> = rankings[period].orEmpty().mapNotNull(bySlug::get)
 
     fun find(query: String): List<WaveTitle> {
         val needle = query.trim().lowercase(TURKISH)
         if (needle.isBlank()) return emptyList()
-        val category = categories.firstOrNull { it.lowercase(TURKISH) == needle }
-        if (category != null) return inCategory(category)
+        val category = categories.firstOrNull { it.name.lowercase(TURKISH) == needle }
+        if (category != null) return inCategory(category.slug)
         return titles.filter { it.title.lowercase(TURKISH).contains(needle) }
     }
 }
+
+private val accentMarks = Regex("\\p{M}+")
+private val nonSlug = Regex("[^a-z0-9]+")
+
+private fun categorySlug(value: String): String =
+    Normalizer.normalize(value.lowercase(Locale.ROOT).replace('ı', 'i').replace('đ', 'd'), Normalizer.Form.NFD)
+        .replace(accentMarks, "").replace(nonSlug, "-").trim('-')
 
 internal fun readCatalog(page: Document): WaveCatalog? {
     val catalog = page.getElementById("dw-initial-catalog")?.data()
@@ -59,9 +82,15 @@ internal fun readCatalog(page: Document): WaveCatalog? {
     val categoryMap = page.getElementById("dw-category-map")?.data()
         ?.let { runCatching { JSONObject(it) }.getOrNull() }
     val categories = categoryMap?.keys()?.asSequence()
-        ?.mapNotNull { key -> categoryMap.optJSONObject(key)?.optString("name")?.takeIf(String::isNotBlank) }
-        ?.distinct()?.toList().orEmpty()
-    return WaveCatalog(records, categories)
+        ?.mapNotNull { slug ->
+            val item = categoryMap.optJSONObject(slug) ?: return@mapNotNull null
+            val name = item.optString("name").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            WaveCategory(slug, name, item.optInt("count"))
+        }?.sortedByDescending(WaveCategory::declaredSize)?.toList().orEmpty()
+    val rankingIndex = catalog.optJSONObject("rankings")
+    val rankings = rankingIndex?.keys()?.asSequence()
+        ?.associateWith { rankingIndex.optJSONArray(it).textItems() }.orEmpty()
+    return WaveCatalog(records, categories, rankings)
 }
 
 internal fun readShelf(page: Document, catalog: WaveCatalog?): List<WaveTitle> =

@@ -26,14 +26,14 @@ class DramaWaveTRProvider : MainAPI() {
     override val hasQuickSearch = true
     override val mainPage = mainPageOf(
         "dublajli" to "Türkçe Dublaj",
+        "altyazili" to "Türkçe Altyazı",
         "yeni" to "Yeni Eklenenler",
-        "daily" to "Günlük Popüler",
-        "monthly" to "Aylık Popüler",
         "all" to "Tüm Diziler",
-        "category:Aksiyon" to "Kategori · Aksiyon",
-        "category:Romantik" to "Kategori · Romantik",
-        "category:Fantastik" to "Kategori · Fantastik",
-        "category:Gerilim" to "Kategori · Gerilim"
+        "daily" to "Günlük Popüler",
+        "weekly" to "Haftalık Popüler",
+        "monthly" to "Aylık Popüler",
+        "yearly" to "Yıllık Popüler",
+        "categories" to "Kategoriler"
     )
 
     private val catalogLock = Mutex()
@@ -41,15 +41,27 @@ class DramaWaveTRProvider : MainAPI() {
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page < 1) return newHomePageResponse(request.name, emptyList(), hasNext = false)
-        return when {
-            request.data == "all" -> pagedShelf(page, request, catalog()?.titles.orEmpty())
-            request.data.startsWith("category:") -> {
-                val category = request.data.removePrefix("category:")
-                pagedShelf(page, request, catalog()?.inCategory(category).orEmpty())
-            }
-            request.data in PUBLISHER_SHELVES -> publisherShelf(page, request)
+        return when (request.data) {
+            "all" -> pagedShelf(page, request, catalog()?.titles.orEmpty())
+            "dublajli" -> pagedShelf(page, request, catalog()?.titles.orEmpty().filter { it.dubbed == true })
+            "altyazili" -> pagedShelf(page, request, catalog()?.titles.orEmpty().filter { it.dubbed == false })
+            "yeni" -> newTitles(page, request)
+            "daily", "weekly", "monthly", "yearly" -> pagedShelf(page, request, catalog()?.ranking(request.data).orEmpty())
+            "categories" -> categoryShelves(page)
             else -> newHomePageResponse(request.name, emptyList(), hasNext = false)
         }
+    }
+
+    private suspend fun categoryShelves(page: Int): HomePageResponse {
+        if (page != 1) return newHomePageResponse(emptyList<HomePageList>(), hasNext = false)
+        val snapshot = catalog() ?: return newHomePageResponse(emptyList<HomePageList>(), hasNext = false)
+        // One catalogue request supplies all categories. Each host lazily draws the cards in a rail.
+        val cards = snapshot.titles.associate { it.slug to card(it) }
+        val shelves = snapshot.categories.mapNotNull { category ->
+            val members = snapshot.inCategory(category.slug).mapNotNull { cards[it.slug] }
+            if (members.isEmpty()) null else HomePageList("Kategori · ${category.name}", members)
+        }
+        return newHomePageResponse(shelves, hasNext = false)
     }
 
     private fun pagedShelf(page: Int, request: MainPageRequest, titles: List<WaveTitle>): HomePageResponse {
@@ -58,15 +70,12 @@ class DramaWaveTRProvider : MainAPI() {
         return newHomePageResponse(request.name, items.map(::card), hasNext = start + PAGE_SIZE < titles.size)
     }
 
-    private suspend fun publisherShelf(page: Int, request: MainPageRequest): HomePageResponse {
-        val ranking = request.data == "daily" || request.data == "monthly"
-        if (ranking && page != 1) return newHomePageResponse(request.name, emptyList(), hasNext = false)
-        val path = if (ranking) "/siralamalar?period=${request.data}" else "/${request.data}?page=$page"
-        val document = document(path) ?: return newHomePageResponse(request.name, emptyList(), hasNext = false)
+    private suspend fun newTitles(page: Int, request: MainPageRequest): HomePageResponse {
+        val document = document("/yeni?page=$page") ?: return newHomePageResponse(request.name, emptyList(), hasNext = false)
         val items = readShelf(document, readCatalog(document))
-        val next = !ranking && document.select("a[href], link[rel=next][href]").any { anchor ->
+        val next = document.select(".dw-pagination a[href], link[rel=next][href]").any { anchor ->
             val target = publicHttps(anchor.attr("href"), WAVE_ORIGIN)
-            target?.host == SOURCE && target.path == "/${request.data}" && target.rawQuery == "page=${page.toLong() + 1}"
+            target?.host == SOURCE && target.path == "/yeni" && target.rawQuery == "page=${page.toLong() + 1}"
         }
         return newHomePageResponse(request.name, items.map(::card), hasNext = next)
     }
@@ -208,7 +217,6 @@ class DramaWaveTRProvider : MainAPI() {
         const val CACHE_MILLIS = 8 * 60 * 1000L
         const val MAX_RESPONSE_BYTES = 3 * 1024 * 1024
         const val PAGE_SIZE = 24
-        val PUBLISHER_SHELVES = setOf("dublajli", "yeni", "daily", "monthly")
         val LANGUAGE = Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")
         val MEDIA_HOSTS = setOf(SOURCE, "cdn.dramatr.com")
     }
