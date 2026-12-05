@@ -498,5 +498,20 @@
       "TvSeries",
       "AsianDrama"
     ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "internalName": "ArcanaDramaWaveTR",
+    "language": "tr",
+    "name": "(Arcana Drama) WaveTR",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries"
+    ]
   }
 ]
