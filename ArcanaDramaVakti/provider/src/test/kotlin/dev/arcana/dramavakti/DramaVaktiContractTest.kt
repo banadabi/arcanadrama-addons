@@ -43,16 +43,37 @@ class DramaVaktiContractTest {
     @Test fun selectedWatchSurfaceAndSourceCaptionCannotFallBackToAnotherEpisode() {
         val html="""<main data-slug="sample"><section data-episode="1"><video data-hls-src="https://shows1.dramavakti.com/media/SYNTHETIC_OTHER" data-playback-kind="file"></video></section>
         <section data-episode="3"><video data-hls-src="https://shows1.dramavakti.com/media/SYNTHETIC_SELECTED" data-playback-kind="auto"><track kind="subtitles" srclang="tr_TR" src="/assets/subtitles/sample.vtt"><track kind="subtitles" srclang="en" src="/api/altyazi.php?episode=3"></video></section></main>"""
-        val play=c.playback(html,ep());assertEquals("https://shows1.dramavakti.com/media/SYNTHETIC_SELECTED",play.url)
+        val play=c.watch(html,ep()).direct!!;assertEquals("https://shows1.dramavakti.com/media/SYNTHETIC_SELECTED",play.url)
         assertNull(play.hls);assertEquals(listOf("tr"),play.captions.map { it.language })
         assertFalse(play.toString().contains("SYNTHETIC_SELECTED"))
-        assertThrows(IllegalArgumentException::class.java) { c.playback(html.replace("data-slug=\"sample\"","data-slug=\"other\""),ep()) }
-        assertThrows(IllegalArgumentException::class.java) { c.playback(html.replace("data-episode=\"3\"","data-episode=\"4\""),ep()) }
+        assertThrows(IllegalArgumentException::class.java) { c.watch(html.replace("data-slug=\"sample\"","data-slug=\"other\""),ep()) }
+        assertThrows(IllegalArgumentException::class.java) { c.watch(html.replace("data-episode=\"3\"","data-episode=\"4\""),ep()) }
     }
     @Test fun publishedRetryAfterIntegerAndHttpDateAreNotLostOnReload() {
         val now=Instant.parse("2026-11-08T04:00:00Z").toEpochMilli()
         assertEquals(now+120000,c.retryUntil("120",now))
         assertEquals(now+600000,c.retryUntil("Sun, 8 Nov 2026 04:10:00 GMT",now))
         assertEquals(now+60000,c.retryUntil(null,now))
+    }
+
+    @Test fun emptyVideoUsesOnlyTheSelectedPublishersForm() {
+        val path="/dizi/sample/bolum-3/playback"
+        val html="""<main data-slug="sample" data-csrf="fixture"><section data-episode="3">
+            <video data-hls-src="" data-refresh-path="$path"></video></section></main>"""
+        val watch=c.watch(html,ep())
+        assertNull(watch.direct)
+        assertEquals(path,watch.refreshPath)
+        assertFalse(watch.toString().contains("fixture"))
+        for(bad in listOf("https://example.invalid/form","/dizi/sample/bolum-4/playback","//example.invalid/form","$path?x=1")) {
+            assertThrows(IllegalArgumentException::class.java) { c.watch(html.replace(path,bad),ep()) }
+        }
+        val response="""{"url":"/video.m3u8","kind":"hls","subtitle":"/tr.vtt"}"""
+        val value=c.refreshed(response,ep(),watch)
+        assertEquals(true,value.hls)
+        assertEquals("https://dramavakti.com/video.m3u8",value.url)
+        assertEquals("tr",value.captions.single().language)
+        assertThrows(IllegalArgumentException::class.java) { c.refreshed(response.replace("/video.m3u8",""),ep(),watch) }
+        assertThrows(IllegalArgumentException::class.java) { c.refreshed(response,ep().copy(number=4),watch) }
+        assertThrows(IllegalStateException::class.java) { c.refreshed(response.replace("/video.m3u8","http://example.invalid/v"),ep(),watch) }
     }
 }

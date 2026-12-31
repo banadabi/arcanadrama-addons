@@ -1,6 +1,9 @@
 package dev.arcana.wioshort
 
 import com.lagradost.cloudstream3.*
+import android.os.SystemClock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
@@ -41,8 +44,14 @@ class WioShortProvider : MainAPI() {
         val imageUrl: String
     )
 
-    @Volatile
-    private var cachedCatalogue: Pair<Long, List<ShortItem>>? = null
+    private val catalogueLock = Mutex()
+    private var loadedAt = 0L
+    private var bootstrap: Triple<List<ShortItem>, List<ShortItem>, List<ShortItem>>? = null
+    private val catalogue = linkedMapOf<String, ShortItem>()
+    private val cursors = mutableSetOf<String>()
+    private var cursor: String? = null
+    private var pages = 0
+    private var exhausted = false
 
     private fun parseItem(json: JSONObject): ShortItem? {
         val id = json.optString("id")
@@ -57,11 +66,14 @@ class WioShortProvider : MainAPI() {
     }
 
     private suspend fun fetchBootstrap(): Triple<List<ShortItem>, List<ShortItem>, List<ShortItem>> {
-        val response = runCatching {
-            app.get("$BACKEND_URL/v1/bootstrap", headers = mapOf("User-Agent" to MOVIM_UA), timeout = 15000L).text
-        }.getOrNull() ?: return Triple(emptyList(), emptyList(), emptyList())
-
-        val root = JSONObject(response)
+        val root = try {
+            val response = app.get("$BACKEND_URL/v1/bootstrap", headers = mapOf("User-Agent" to MOVIM_UA), timeout = 15L).text
+            JSONObject(response)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return Triple(emptyList(), emptyList(), emptyList())
+        }
         val newArr = root.optJSONArray("new") ?: org.json.JSONArray()
         val popArr = root.optJSONArray("popular") ?: org.json.JSONArray()
         val allObj = root.optJSONObject("all")
@@ -74,46 +86,61 @@ class WioShortProvider : MainAPI() {
         return Triple(newList, popList, allList)
     }
 
-    private suspend fun loadAllCatalogue(): List<ShortItem> {
-        val cached = cachedCatalogue
-        val now = System.currentTimeMillis()
-        if (cached != null && now - cached.first < 15 * 60 * 1000L) {
-            return cached.second
-        }
-
-        val allItems = mutableListOf<ShortItem>()
-        val (newList, popList, allList) = fetchBootstrap()
-        allItems.addAll(newList)
-        allItems.addAll(popList)
-        allItems.addAll(allList)
-
-        var cursor: String? = null
-        var iterations = 0
-        while (iterations < 25) {
-            iterations++
-            val pageResp = runCatching {
-                val url = if (cursor.isNullOrBlank()) "$BACKEND_URL/v1/series" else "$BACKEND_URL/v1/series?cursor=$cursor"
-                app.get(url, headers = mapOf("User-Agent" to MOVIM_UA), timeout = 10000L).text
-            }.getOrNull() ?: break
-
-            val root = JSONObject(pageResp)
-            val itemsArr = root.optJSONArray("items") ?: break
-            val count = itemsArr.length()
-            if (count == 0) break
-
-            for (i in 0 until count) {
-                parseItem(itemsArr.getJSONObject(i))?.let { allItems.add(it) }
-            }
-
-            val hasMore = root.optBoolean("hasMore", false)
-            cursor = if (hasMore) root.optString("nextCursor").takeIf { it.isNotBlank() } else null
-            if (cursor == null) break
-        }
-
-        val distinct = allItems.distinctBy { it.id.ifBlank { it.pageName } }
-        cachedCatalogue = Pair(now, distinct)
-        return distinct
+    private fun append(items: List<ShortItem>) {
+        for (item in items) catalogue.putIfAbsent(item.id.ifBlank { item.pageName }, item)
     }
+
+    // All rows share the same cursor. Stop as soon as the requested row has a lookahead item.
+    private suspend fun catalogueRow(key: String, needed: Int): List<ShortItem> = catalogueLock.withLock {
+        if (bootstrap == null || SystemClock.elapsedRealtime() - loadedAt >= 900_000L) {
+            val seed = fetchBootstrap()
+            catalogue.clear()
+            cursors.clear()
+            cursor = null
+            exhausted = false
+            pages = 0
+            append(seed.first)
+            append(seed.second)
+            append(seed.third)
+            bootstrap = seed
+            loadedAt = SystemClock.elapsedRealtime()
+        }
+        val seed = checkNotNull(bootstrap)
+        if (key == "new") return@withLock seed.first
+        if (key == "popular") return@withLock seed.second
+
+        fun matches(item: ShortItem): Boolean {
+            val label = when (key) {
+                "dubbed" -> "dublaj"
+                "subbed" -> "altyaz"
+                else -> return true
+            }
+            return item.subtitle.contains(label, true) || item.title.contains(label, true)
+        }
+
+        var count = catalogue.values.count(::matches)
+        while (count < needed && !exhausted && pages < 25) {
+            val url = "$BACKEND_URL/v1/series" + (cursor?.let { "?cursor=$it" } ?: "")
+            val root = try {
+                JSONObject(app.get(url, headers = mapOf("User-Agent" to MOVIM_UA), timeout = 10L).text)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                break
+            }
+            val items = root.optJSONArray("items") ?: break
+            append((0 until items.length()).mapNotNull { items.optJSONObject(it)?.let(::parseItem) })
+            pages++
+            count = catalogue.values.count(::matches)
+            val next = root.optString("nextCursor").takeIf { it.isNotBlank() }
+            exhausted = items.length() == 0 || !root.optBoolean("hasMore") || next == null || !cursors.add(next)
+            cursor = next
+        }
+        if (catalogue.isEmpty()) bootstrap = null
+        catalogue.values.filter(::matches)
+    }
+
+    private suspend fun loadAllCatalogue() = catalogueRow("all", Int.MAX_VALUE)
 
     private fun toSearchResponse(item: ShortItem): SearchResponse {
         val displayTitle = if (item.subtitle.isNotBlank()) "${item.title} (${item.subtitle})" else item.title
@@ -124,26 +151,12 @@ class WioShortProvider : MainAPI() {
     }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val (newList, popList, allList) = fetchBootstrap()
-        val allCatalogue = loadAllCatalogue()
-        val items = when (request.data) {
-            "new" -> newList.map { toSearchResponse(it) }
-            "popular" -> popList.map { toSearchResponse(it) }
-            "dubbed" -> allCatalogue.filter {
-                it.subtitle.contains("dublaj", ignoreCase = true) || it.title.contains("dublaj", ignoreCase = true)
-            }.drop((page - 1) * 20).take(20).map { toSearchResponse(it) }
-            "subbed" -> allCatalogue.filter {
-                it.subtitle.contains("altyaz", ignoreCase = true) || it.title.contains("altyaz", ignoreCase = true)
-            }.drop((page - 1) * 20).take(20).map { toSearchResponse(it) }
-            else -> {
-                if (page <= 1) {
-                    allList.map { toSearchResponse(it) }
-                } else {
-                    allCatalogue.drop((page - 1) * 20).take(20).map { toSearchResponse(it) }
-                }
-            }
-        }
-        return newHomePageResponse(request.name, items, hasNext = items.isNotEmpty())
+        val single = request.data == "new" || request.data == "popular"
+        if (page < 1 || (single && page > 1)) return newHomePageResponse(request.name, emptyList(), false)
+        val start = (page - 1) * 20
+        val row = catalogueRow(request.data, start + 21)
+        val items = if (single) row else row.drop(start).take(20)
+        return newHomePageResponse(request.name, items.map(::toSearchResponse), !single && row.size > start + 20)
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
@@ -214,7 +227,7 @@ class WioShortProvider : MainAPI() {
 
         val gvizUrl = "https://docs.google.com/spreadsheets/d/$sheetId/gviz/tq?tqx=out:csv&range=A:B&sheet=${URLEncoder.encode(pageName, "UTF-8")}"
         val csvText = runCatching {
-            app.get(gvizUrl, headers = mapOf("User-Agent" to WEB_UA), timeout = 15000L).text
+            app.get(gvizUrl, headers = mapOf("User-Agent" to WEB_UA), timeout = 15L).text
         }.getOrNull() ?: return null
 
         val episodes = mutableListOf<Episode>()

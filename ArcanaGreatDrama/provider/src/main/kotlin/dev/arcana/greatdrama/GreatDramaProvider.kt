@@ -58,7 +58,7 @@ class GreatDramaProvider : MainAPI() {
                     "User-Agent" to DRAMA_UA,
                     "Accept-Language" to "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
                 ),
-                timeout = 15000L
+                timeout = 15L
             ).text
         }.getOrNull() ?: return newHomePageResponse(request.name, emptyList(), false)
 
@@ -99,7 +99,7 @@ class GreatDramaProvider : MainAPI() {
                 app.get(
                     "$SITE_URL/dramas/$cat",
                     headers = mapOf("User-Agent" to DRAMA_UA),
-                    timeout = 10000L
+                    timeout = 10L
                 ).text
             }.getOrNull() ?: continue
 
@@ -144,7 +144,7 @@ class GreatDramaProvider : MainAPI() {
                     "User-Agent" to DRAMA_UA,
                     "Referer" to "$SITE_URL/"
                 ),
-                timeout = 15000L
+                timeout = 15L
             ).text
         }.getOrNull() ?: return null
 

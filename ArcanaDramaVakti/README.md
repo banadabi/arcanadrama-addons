@@ -1,6 +1,6 @@
 # (Arcana Drama) DramaVakti
 
-Özgün standart Cloudstream MainAPI sağlayıcısı. Yayımlanmış ana sayfa/katalog ve normal oynatıcının gerçek bölüm sayfasındaki medya adresi kullanılır. Sayfalama ve Türkçe dublaj/altyazı liste filtreleri korunur. Canlı arama API'si hızlı arama, normal katalog formu tam arama için kullanılır.
+Özgün standart Cloudstream MainAPI sağlayıcısı. Yayımlanmış ana sayfa/katalog ve normal oynatıcının seçili bölüme ait medya adresi kullanılır. Bölüm sayfası bir oynatma formu bildirdiğinde yalnızca aynı kaynaktaki ilgili bölümün /playback adresi kullanılır. Form başka bir adrese yönlendirilmez. Doğrudan medya adresi sunan eski sayfalar da desteklenir. Sayfalama ve Türkçe dublaj/altyazı liste filtreleri korunur. Canlı arama API'si hızlı arama, normal katalog formu tam arama için kullanılır.
 
 Tam kaynak başlığı, açıklama, kapak, yıl, kaynak puanı, tür/yayımcı bilgisi ve gerçek artan bölüm bağlantıları taşınır. Yalnız mevcut bağlantılar kullanılır, bölüm sayısından liste uydurulmaz. Medya türü yayımlanan hls/file/auto beyanı ve sınırlı gerçek medya başlığıyla belirlenir. Mevcut zamanlı kaynak altyazıları sunulur; otomatik altyazı çevirisi yapılmaz.
 

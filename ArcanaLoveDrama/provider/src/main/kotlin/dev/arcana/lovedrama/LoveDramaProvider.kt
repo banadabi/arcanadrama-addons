@@ -1,6 +1,9 @@
 package dev.arcana.lovedrama
 
 import com.lagradost.cloudstream3.*
+import android.os.SystemClock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
@@ -43,14 +46,27 @@ class LoveDramaProvider : MainAPI() {
         "feed" to "Tüm Popüler Diziler"
     )
 
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? {
-        val homeUrl = "$RTDB_BASE/home_v2.json"
-        val resp = app.get(
-            homeUrl,
-            headers = mapOf("User-Agent" to "Mozilla/5.0")
-        ).text
+    private val homeLock = Mutex()
+    private var cachedHome: Pair<Long, JSONObject>? = null
 
-        val root = JSONObject(resp)
+    private suspend fun home(): JSONObject = homeLock.withLock {
+        cachedHome?.takeIf { SystemClock.elapsedRealtime() - it.first < 120_000L }
+            ?.let { return@withLock it.second }
+        val text = app.get(
+            "$RTDB_BASE/home_v2.json",
+            headers = mapOf("User-Agent" to "Mozilla/5.0"),
+            timeout = 15L
+        ).text
+        val root = JSONObject(text)
+        if ((root.optJSONObject("dramaSummary")?.length() ?: 0) > 0) {
+            cachedHome = SystemClock.elapsedRealtime() to root
+        }
+        root
+    }
+
+    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? {
+        if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
+        val root = home()
         val summaryMap = root.optJSONObject("dramaSummary") ?: JSONObject()
         val keysArray = if (request.data.startsWith("rankings:")) {
             val subKey = request.data.removePrefix("rankings:")
@@ -89,6 +105,7 @@ class LoveDramaProvider : MainAPI() {
 
         val root = JSONObject(resp)
         val dataArr = root.optJSONArray("data") ?: return emptyList()
+        val covers = homeLock.withLock { cachedHome?.second?.optJSONObject("dramaSummary") }
         val results = mutableListOf<SearchResponse>()
 
         for (i in 0 until dataArr.length()) {
@@ -97,14 +114,8 @@ class LoveDramaProvider : MainAPI() {
             if (dramaId.isNullOrEmpty()) continue
             val dramaName = item.optString("dramaName", "Dizi")
 
-            var coverUrl: String? = null
-            try {
-                val detailUrl = "$RTDB_BASE/dramas/$dramaId.json"
-                val dResp = app.get(detailUrl, headers = mapOf("User-Agent" to "Mozilla/5.0")).text
-                val dJson = JSONObject(dResp)
-                coverUrl = dJson.optString("coverUrl").takeIf { it.isNotEmpty() }
-            } catch (_: Exception) {
-            }
+            val coverUrl = item.optString("coverUrl").takeIf { it.isNotBlank() }
+                ?: covers?.optJSONObject(dramaId)?.optString("coverUrl")?.takeIf { it.isNotBlank() }
 
             results.add(
                 newTvSeriesSearchResponse(dramaName, "lovedrama://$dramaId", TvType.AsianDrama) {

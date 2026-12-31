@@ -112,7 +112,11 @@ internal object DramaVaktiContract {
         require(chapters.isNotEmpty())
         return Series(title,canonical,poster(doc.selectFirst("meta[property=og:image]")?.attr("content")),plot,year,score,tags,chapters)
     }
-    fun playback(html:String,c:Chapter):Playback {
+    class Watch(val direct:Playback?, val refreshPath:String?, val csrf:String, val tracks:List<Caption>) {
+        override fun toString()="Watch(redacted)"
+    }
+    fun watch(html:String,c:Chapter):Watch {
+        require(chapter(c.url)==c)
         val doc=Jsoup.parse(html,BASE)
         val main=doc.selectFirst("main[data-slug]") ?: error("watch identity")
         require(main.attr("data-slug")==c.slug)
@@ -122,10 +126,6 @@ internal object DramaVaktiContract {
         val videos=section.select("video[data-hls-src], video[data-lazy-hls-src]")
         require(videos.size==1)
         val v=videos.single();val src=v.attr("data-hls-src").takeIf(String::isNotBlank) ?: v.attr("data-lazy-hls-src")
-        require(src.isNotBlank())
-        val url=absolute(src,c.url) ?: error("source unavailable")
-        val kind=v.attr("data-playback-kind").takeIf(String::isNotBlank) ?: "hls"
-        val hls=when(kind) { "hls"->true;"file"->false;"auto"->null;else->error("unknown transport") }
         val captions=v.select("track[kind=subtitles], track[kind=captions]").mapNotNull { t->
             val declared=t.attr("srclang").lowercase().replace('_','-')
             if(!Regex("[a-z]{2,3}(?:-[a-z0-9]{2,8})*").matches(declared))return@mapNotNull null
@@ -135,7 +135,35 @@ internal object DramaVaktiContract {
             if(URI(target).path.lowercase().let { it.contains("altyazi.php") || it.contains("/translate") })return@mapNotNull null
             Caption(lang,target)
         }.distinctBy { it.language to it.url }
+        val path=v.attr("data-refresh-path")
+        if(path.isNotBlank()) {
+            // A form belongs only to the selected episode on the publisher origin.
+            require(path==URI(c.url).rawPath+"/playback")
+            return Watch(null,path,main.attr("data-csrf"),captions)
+        }
+        val kind=v.attr("data-playback-kind").ifBlank { "hls" }
+        return Watch(media(src,kind,c,captions),null,"",captions)
+    }
+
+    private fun media(src:String,kind:String,c:Chapter,captions:List<Caption>):Playback {
+        require(src.isNotBlank())
+        val url=absolute(src,c.url) ?: error("source unavailable")
+        val hls=when(kind) { "hls"->true;"file"->false;"auto"->null;else->error("unknown transport") }
         return Playback(url,hls,captions)
+    }
+
+    fun refreshed(body:String,c:Chapter,watch:Watch):Playback {
+        require(chapter(c.url)==c && watch.refreshPath==URI(c.url).rawPath+"/playback")
+        val json=JSONObject(body)
+        val captions=watch.tracks.toMutableList()
+        if(captions.isEmpty()) {
+            val raw=json.opt("subtitle") as? String
+            val url=raw?.takeIf(String::isNotBlank)?.let { absolute(it,c.url) }
+            if(url!=null && URI(url).path.lowercase().let { !it.contains("altyazi.php") && !it.contains("/translate") }) {
+                captions.add(Caption("tr",url))
+            }
+        }
+        return media(json.getString("url"),json.optString("kind").ifBlank { "auto" },c,captions)
     }
     fun retryUntil(value:String?,now:Long):Long {
         val raw=value?.trim();val seconds=raw?.toLongOrNull()

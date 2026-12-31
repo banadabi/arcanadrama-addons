@@ -2,6 +2,9 @@ package dev.arcana.microdrama
 
 import android.util.Base64
 import com.lagradost.cloudstream3.*
+import android.os.SystemClock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
@@ -80,15 +83,20 @@ class MicroDramaProvider : MainAPI() {
         "3" to "Yeni Çıkanlar"
     )
 
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? {
+    private val homeLock = Mutex()
+    private var cachedHome: Pair<Long, List<SearchResponse>>? = null
+
+    private suspend fun home(): List<SearchResponse>? = homeLock.withLock {
+        cachedHome?.takeIf { SystemClock.elapsedRealtime() - it.first < 120_000L }
+            ?.let { return@withLock it.second }
         val url = "$API_HOST/api/sbrow/pjoi?lcon=en&preso=1&pcra=50&gsal=true"
-        val resp = app.get(url, headers = getHeaders())
+        val resp = app.get(url, headers = getHeaders(), timeout = 15L)
         val hSafe = resp.headers["X-Eanyth-Ksafe"] ?: resp.headers["x-eanyth-ksafe"]
         val dec = decryptBody(hSafe, resp.text)
 
-        val root = runCatching { JSONObject(dec) }.getOrNull() ?: return null
-        val dassi = root.optJSONObject("dassi") ?: return null
-        val lspee = dassi.optJSONArray("lspee") ?: return null
+        val root = runCatching { JSONObject(dec) }.getOrNull() ?: return@withLock null
+        val dassi = root.optJSONObject("dassi") ?: return@withLock null
+        val lspee = dassi.optJSONArray("lspee") ?: return@withLock null
 
         val allList = mutableListOf<SearchResponse>()
         for (i in 0 until lspee.length()) {
@@ -104,8 +112,15 @@ class MicroDramaProvider : MainAPI() {
             )
         }
 
-        if (allList.isEmpty()) return null
+        if (allList.isEmpty()) return@withLock null
 
+        cachedHome = SystemClock.elapsedRealtime() to allList
+        allList
+    }
+
+    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? {
+        if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
+        val allList = home() ?: return null
         val list = when (request.data) {
             "1" -> allList.take(20)
             "2" -> allList.drop(20).take(20)

@@ -65,6 +65,29 @@ internal class DramaVaktiHttp(private val context:Context) {
         }
         throw ErrorLoadingException("DramaVakti yönlendirme sınırı.")
     }
+    suspend fun refresh(c:DramaVaktiContract.Chapter,watch:DramaVaktiContract.Watch,agent:String):String {
+        require(DramaVaktiContract.chapter(c.url)==c)
+        val url=c.url+"/playback"
+        require(watch.refreshPath!=null && DramaVaktiContract.BASE+watch.refreshPath==url)
+        val optedIn=DramaVaktiLogin.enabled(context)
+        val cookies=if(optedIn)DramaVaktiLogin.cookies(url)else ""
+        val request=Request.Builder().url(url)
+            .header("Accept","application/json").header("User-Agent",agent)
+            .header("Origin",DramaVaktiContract.BASE).header("Referer",c.url)
+            .apply { if(cookies.isNotBlank())header("Cookie",cookies) }
+            .post(FormBody.Builder().add("csrf",watch.csrf).add("failed_source","").build()).build()
+        // Never redirect the form. The existing request wrapper enforces the publisher's 429 hold.
+        val reply=call(if(optedIn)member else guest,request) { r ->
+            if(r.code in setOf(401,403))throw ErrorLoadingException("DramaVakti kaynak erişimi veya kaynak hesabı gerekiyor.")
+            if(!r.isSuccessful)throw ErrorLoadingException("DramaVakti oynatma için HTTP ${r.code} yanıtı verdi.")
+            val source=r.body.source()
+            require(!source.request(1_000_001))
+            Reply(source.readUtf8(),null,r.headers.values("Set-Cookie"))
+        }
+        if(optedIn)DramaVaktiLogin.saveCookies(url,reply.cookies)
+        return requireNotNull(reply.body)
+    }
+
     private fun checkSourceHold() {
         if(System.currentTimeMillis()<maxOf(retryAfter,limits.getLong("retry_until_ms",0L)))
             throw ErrorLoadingException("DramaVakti istek sınırı bildirdi; daha sonra deneyin.")

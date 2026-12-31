@@ -1,6 +1,9 @@
 package dev.arcana.musedrama
 
 import com.lagradost.cloudstream3.*
+import android.os.SystemClock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
@@ -28,6 +31,7 @@ class MuseDramaProvider : MainAPI() {
         private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     }
 
+    private val catalogueLock = Mutex()
     private var allSeriesCache: List<SearchResponse> = emptyList()
     private var allSeriesCacheTime = 0L
 
@@ -89,7 +93,7 @@ class MuseDramaProvider : MainAPI() {
                     "User-Agent" to USER_AGENT
                 ),
                 requestBody = body,
-                timeout = 15000L
+                timeout = 15L
             ).text
         }.getOrNull() ?: return emptyList()
 
@@ -103,37 +107,41 @@ class MuseDramaProvider : MainAPI() {
         return results
     }
 
-    private suspend fun getAllSeriesCached(): List<SearchResponse> {
-        val now = System.currentTimeMillis()
+    private suspend fun getAllSeriesCached(): List<SearchResponse> = catalogueLock.withLock {
+        val now = SystemClock.elapsedRealtime()
         if (allSeriesCache.isNotEmpty() && (now - allSeriesCacheTime) < 15 * 60 * 1000L) {
-            return allSeriesCache
+            return@withLock allSeriesCache
         }
 
         val list = mutableListOf<SearchResponse>()
+        val seen = mutableSetOf<String>()
         var pageToken: String? = null
         do {
+            if (pageToken != null && !seen.add(pageToken)) return@withLock list
             val pageParam = if (pageToken != null) "&pageToken=$pageToken" else ""
             val url = "$BASE_URL/series?key=$API_KEY&pageSize=100$pageParam"
             val text = runCatching {
-                app.get(url, headers = mapOf("User-Agent" to USER_AGENT), timeout = 15000L).text
-            }.getOrNull() ?: break
+                app.get(url, headers = mapOf("User-Agent" to USER_AGENT), timeout = 15L).text
+            }.getOrElse {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                return@withLock list
+            }
 
-            val json = runCatching { JSONObject(text) }.getOrNull() ?: break
+            val json = runCatching { JSONObject(text) }.getOrNull() ?: return@withLock list
             val docs = json.optJSONArray("documents")
-            if (docs != null) {
-                for (i in 0 until docs.length()) {
-                    val doc = docs.optJSONObject(i) ?: continue
-                    parseDocToSearchResponse(doc)?.let { list.add(it) }
-                }
+            if (docs == null) return@withLock list
+            for (i in 0 until docs.length()) {
+                val doc = docs.optJSONObject(i) ?: continue
+                parseDocToSearchResponse(doc)?.let { list.add(it) }
             }
             pageToken = json.optString("nextPageToken").takeIf { it.isNotBlank() }
         } while (pageToken != null)
 
         if (list.isNotEmpty()) {
             allSeriesCache = list
-            allSeriesCacheTime = now
+            allSeriesCacheTime = SystemClock.elapsedRealtime()
         }
-        return list
+        list
     }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
@@ -224,7 +232,7 @@ class MuseDramaProvider : MainAPI() {
 
         val seriesDocUrl = "$BASE_URL/series/$seriesId?key=$API_KEY"
         val docText = runCatching {
-            app.get(seriesDocUrl, headers = mapOf("User-Agent" to USER_AGENT), timeout = 15000L).text
+            app.get(seriesDocUrl, headers = mapOf("User-Agent" to USER_AGENT), timeout = 15L).text
         }.getOrNull() ?: return null
 
         val docJson = runCatching { JSONObject(docText) }.getOrNull() ?: return null
@@ -267,7 +275,7 @@ class MuseDramaProvider : MainAPI() {
         // Fetch episodes
         val episodesUrl = "$BASE_URL/series/$seriesId/episodes?key=$API_KEY&pageSize=300"
         val epText = runCatching {
-            app.get(episodesUrl, headers = mapOf("User-Agent" to USER_AGENT), timeout = 20000L).text
+            app.get(episodesUrl, headers = mapOf("User-Agent" to USER_AGENT), timeout = 20L).text
         }.getOrNull()
 
         val epJson = epText?.let { runCatching { JSONObject(it) }.getOrNull() }

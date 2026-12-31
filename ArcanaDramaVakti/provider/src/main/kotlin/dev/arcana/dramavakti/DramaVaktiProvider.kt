@@ -59,7 +59,11 @@ class DramaVaktiProvider(context:Context):MainAPI() {
     override suspend fun loadLinks(data:String,isCasting:Boolean,subtitleCallback:(SubtitleFile)->Unit,callback:(ExtractorLink)->Unit):Boolean {
         val c=DramaVaktiContract.decode(data) ?: return false
         val page=http.text(c.url)
-        val playback=parse { DramaVaktiContract.playback(page.body,c) }
+        val watch=parse { DramaVaktiContract.watch(page.body,c) }
+        val playback=watch.direct ?: run {
+            val json=http.refresh(c,watch,page.agent)
+            parse { DramaVaktiContract.refreshed(json,c,watch) }
+        }
         val media=http.verifyVideo(playback.url,page.agent,c.url,playback.hls)
         val ready=ConcurrentHashMap<Int,DramaVaktiContract.Caption>();val slots=Semaphore(4)
         val subs=playback.captions.sortedBy { if(it.language=="tr")0 else if(it.language=="en")1 else 2 }
