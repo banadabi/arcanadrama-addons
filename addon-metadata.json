@@ -4,7 +4,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı.",
+    "description": "Turkish Sub.",
     "internalName": "ArcanaShortizle",
     "language": "tr",
     "name": "(Arcana Drama) Shortİzle",
@@ -19,7 +19,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı ve çoklu altyazı.",
+    "description": "Turkish Sub · Multi Lang.",
     "internalName": "ArcanaNarto",
     "language": "tr",
     "name": "(Arcana Drama) Narto",
@@ -36,7 +36,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "description": "Turkish Dub · Turkish Sub.",
     "iconUrl": "https://fulldrama.xyz/assets/uploads/favicon.png",
     "internalName": "ArcanaFullDrama",
     "language": "tr",
@@ -52,7 +52,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "description": "Turkish Dub · Turkish Sub.",
     "internalName": "ArcanaDramaVakti",
     "language": "tr",
     "name": "(Arcana Drama) Vakti",
@@ -67,7 +67,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı.",
+    "description": "Turkish Sub.",
     "internalName": "ArcanaAnyShort",
     "language": "tr",
     "name": "(Arcana Drama) AnyShort",
@@ -82,7 +82,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı.",
+    "description": "Turkish Sub.",
     "internalName": "ArcanaMiniDiziIzle",
     "language": "tr",
     "name": "(Arcana Drama) MiniDiziİzle",
@@ -97,7 +97,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "description": "Turkish Dub · Turkish Sub.",
     "internalName": "ArcanaNetShort",
     "language": "tr",
     "name": "(Arcana Drama) NetShort",
@@ -113,7 +113,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "description": "Turkish Dub · Turkish Sub.",
     "internalName": "ArcanaBamcle",
     "language": "tr",
     "name": "(Arcana Drama) Bamcle",
@@ -209,7 +209,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı.",
+    "description": "Turkish Sub.",
     "internalName": "ArcanaMuseDrama",
     "language": "tr",
     "name": "(Arcana Drama) MuseDrama",
@@ -225,7 +225,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe altyazı.",
+    "description": "Turkish Sub.",
     "internalName": "ArcanaMyDrama",
     "language": "tr",
     "name": "(Arcana Drama) MyDrama",
@@ -257,7 +257,7 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj ve Türkçe altyazı.",
+    "description": "Turkish Dub · Turkish Sub.",
     "internalName": "ArcanaWioShort",
     "language": "tr",
     "name": "(Arcana Drama) WioShort",
@@ -273,10 +273,26 @@
     "authors": [
       "ArcanaDrama"
     ],
-    "description": "Türkçe dublaj.",
+    "description": "Turkish Dub.",
     "internalName": "ArcanaDramaBox",
     "language": "tr",
     "name": "(Arcana Drama) DramaBox",
+    "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
+    "status": 1,
+    "tvTypes": [
+      "TvSeries",
+      "AsianDrama"
+    ]
+  },
+  {
+    "apiVersion": 1,
+    "authors": [
+      "ArcanaDrama"
+    ],
+    "description": "Eng Lang · Multi Lang.",
+    "internalName": "ArcanaMinuteDrama",
+    "language": "en",
+    "name": "(Arcana Drama) MinuteDrama",
     "repositoryUrl": "https://github.com/banadabi/arcanadrama-addons",
     "status": 1,
     "tvTypes": [

@@ -101,6 +101,11 @@ class RepoRulesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "language is required"):
             rules.validate(self.main, self.builds)
 
+    def test_verified_language_labels(self):
+        self.entries[0].update(description="Eng Lang · Multi Lang.", language="en")
+        self.write_json()
+        self.assertTrue(rules.validate(self.main, self.builds)["valid"])
+
     def test_technical_description_is_rejected(self):
         self.entries[0]["description"] = "HLS CDN platform ayrıntıları"
         self.write_json()

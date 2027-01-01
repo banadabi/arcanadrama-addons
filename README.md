@@ -10,24 +10,25 @@ https://raw.githubusercontent.com/banadabi/arcanadrama-addons/main/repo.json
 
 | Eklenti | Sürüm | Dil seçenekleri |
 | --- | --- | --- |
-| (Arcana Drama) Shortİzle | 4 | Türkçe altyazı. |
-| (Arcana Drama) Narto | 5 | Türkçe altyazı ve çoklu altyazı. |
-| (Arcana Drama) FullDrama | 5 | Türkçe dublaj ve Türkçe altyazı. |
-| (Arcana Drama) Vakti | 2 | Türkçe dublaj ve Türkçe altyazı. |
-| (Arcana Drama) AnyShort | 3 | Türkçe altyazı. |
-| (Arcana Drama) MiniDiziİzle | 1 | Türkçe altyazı. |
-| (Arcana Drama) NetShort | 1 | Türkçe dublaj ve Türkçe altyazı. |
-| (Arcana Drama) Bamcle | 1 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) Shortİzle | 4 | Turkish Sub. |
+| (Arcana Drama) Narto | 5 | Turkish Sub · Multi Lang. |
+| (Arcana Drama) FullDrama | 5 | Turkish Dub · Turkish Sub. |
+| (Arcana Drama) Vakti | 2 | Turkish Dub · Turkish Sub. |
+| (Arcana Drama) AnyShort | 3 | Turkish Sub. |
+| (Arcana Drama) MiniDiziİzle | 1 | Turkish Sub. |
+| (Arcana Drama) NetShort | 1 | Turkish Dub · Turkish Sub. |
+| (Arcana Drama) Bamcle | 1 | Turkish Dub · Turkish Sub. |
 | (Arcana Drama) DmaxDrama | 1 |  |
 | (Arcana Drama) GreatDrama | 2 |  |
 | (Arcana Drama) HiDrama | 1 |  |
 | (Arcana Drama) LoveDrama | 2 |  |
 | (Arcana Drama) MicroDrama | 2 |  |
-| (Arcana Drama) MuseDrama | 2 | Türkçe altyazı. |
-| (Arcana Drama) MyDrama | 2 | Türkçe altyazı. |
+| (Arcana Drama) MuseDrama | 2 | Turkish Sub. |
+| (Arcana Drama) MyDrama | 2 | Turkish Sub. |
 | (Arcana Drama) OiDrama | 1 |  |
-| (Arcana Drama) WioShort | 2 | Türkçe dublaj ve Türkçe altyazı. |
-| (Arcana Drama) DramaBox | 4 | Türkçe dublaj. |
+| (Arcana Drama) WioShort | 2 | Turkish Dub · Turkish Sub. |
+| (Arcana Drama) DramaBox | 4 | Turkish Dub. |
+| (Arcana Drama) MinuteDrama | 6 | Eng Lang · Multi Lang. |
 
 ## Lisans
 

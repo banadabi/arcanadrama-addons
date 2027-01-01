@@ -1,3 +1,7 @@
+# Dil seçenekleri · 1 Ocak 2027
+
+Türkçe desteğinin bulunmaması bakım gerekçesi değildir. Kanıtlanan seçenekler için Original, Multi Lang, Eng Lang, Turkish Dub ve Turkish Sub ifadelerini kullan. Tek bir arayüz dili bir ses kanalını kanıtlamaz. Önizleme sınırını raf ve bölüm üzerinde görünür tut.
+
 # Yayın kabulü · 1 Ocak 2027 son owner kararı
 
 Orijinal Cloudstream üzerinde gerçek görüntü ve zaman ilerlemesi doğrulanan aynı sürüm ve hash, CODE/OPS ile diğer dağıtım kapıları geçilince yayımlanır. Bu karar aşağıdaki iki uygulama şartının yerini alır. Arcana Play sonucu ayrıca kaydedilir. Başarısız kaynaklar bakımda kalır. HTTP yanıtı veya katalog tek başına oynatma kabulü değildir.

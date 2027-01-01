@@ -110,7 +110,7 @@ def _metadata(entry):
     if re.search(r"https?://|www[.]|\b[a-z0-9-]+[.](?:com|net|org|xyz|io|tv|ai|online|site|download|co|tr)\b", entry["name"], re.I):
         raise ValueError("Plugin display name must not contain a source domain")
     # An empty description makes no language claim; nonempty values stay language-only.
-    allowed_descriptions = {"", "Türkçe dublaj.", "Türkçe altyazı.", "Türkçe dublaj ve Türkçe altyazı.", "Türkçe altyazı ve çoklu altyazı.", "Türkçe dublaj, Türkçe altyazı ve çoklu altyazı."}
+    allowed_descriptions = {"Turkish Sub.", "Turkish Dub.", "Turkish Dub · Turkish Sub.", "Turkish Sub · Multi Lang.", "Eng Lang · Multi Lang.", "", "Türkçe dublaj.", "Türkçe altyazı.", "Türkçe dublaj ve Türkçe altyazı.", "Türkçe altyazı ve çoklu altyazı.", "Türkçe dublaj, Türkçe altyazı ve çoklu altyazı."}
     if entry["description"] not in allowed_descriptions:
         raise ValueError("Plugin description must contain only verified language options")
     if not _text(entry["language"]):

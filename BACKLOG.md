@@ -4,7 +4,7 @@ Bu dosya eklenti kaynakları ve oynatma kabulünü izler.
 
 ## Açık
 
-- [ ] 2027-01-01 · Bakımdaki 15 kaynak için düzeltme ve oynatma kabulünü takip et. Yalnız kabul edilenleri yeniden listele. Önceki dağıtım kimlikleri maintenance.json ile işaretlenir.
+- [ ] 2027-01-01 · Bakımdaki 14 kaynak için düzeltme ve oynatma kabulünü takip et. Yalnız kabul edilenleri yeniden listele. Önceki dağıtım kimlikleri maintenance.json ile işaretlenir.
 - [ ] 2027-01-01 · 17 paket için Cloudstream örnek oynatmasıyla sınırlı doğrudan yayın kararı verildi. Arcana Play, altyazı ve bölüm geçişi doğrulamalarını tamamla.
 
 - [ ] 2026-11-26: `(Arcana Drama) Bamcle` (`ArcanaBamcle` v1 `f93847a1`, 17 KB) yerel olarak derlendi ve `tools/validate_repo.py --preview` geçti (`plugins=21, valid=true`); yayın öncesi orijinal CloudStream + güncel ArcanaDrama Play oynatma kabulü bekliyor.
@@ -16,6 +16,8 @@ Bu dosya eklenti kaynakları ve oynatma kabulünü izler.
 
 
 ## Tamamlananlar
+
+- [x] 2027-01-01 · MinuteDrama v6 79ae76f288aa İngilizce ilk bölüm önizlemeleri. Orijinal Cloudstream 4.9.1 testinde The Phoenix Conspiracy ve Sisters Have Crush On The Same Man oynadı. İki dizide süre ilerledi ve görüntü değişti. 14 seçenekten İngilizce, Arapça ve Fransızca altyazı dosyaları doğrulandı. Sonraki bölümler yayıncının kendi oynatıcısında. Türkçe desteği şartı yok.
 
 - [x] 2027-01-01 · DramaBox v4 7f75a7089095 orijinal Cloudstream 4.9.1 üzerinde iki dizide ve elle seçilen ikinci bölümde görüntü ve süre ilerletti. Önceki 16 bakım kaynağından biri yayın kabulünü geçti. Yeni kararla Cloudstream oynatma kabulü yeterli. Arcana Play yerel paketi yükleyemedi.
 
