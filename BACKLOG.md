@@ -4,7 +4,7 @@ Bu dosya eklenti kaynakları ve oynatma kabulünü izler.
 
 ## Açık
 
-- [ ] 2027-01-01 · Bakımdaki 16 kaynak için düzeltme ve oynatma kabulünü takip et. Yalnız kabul edilenleri yeniden listele. Önceki dağıtım kimlikleri maintenance.json ile işaretlenir.
+- [ ] 2027-01-01 · Bakımdaki 15 kaynak için düzeltme ve oynatma kabulünü takip et. Yalnız kabul edilenleri yeniden listele. Önceki dağıtım kimlikleri maintenance.json ile işaretlenir.
 - [ ] 2027-01-01 · 17 paket için Cloudstream örnek oynatmasıyla sınırlı doğrudan yayın kararı verildi. Arcana Play, altyazı ve bölüm geçişi doğrulamalarını tamamla.
 
 - [ ] 2026-11-26: `(Arcana Drama) Bamcle` (`ArcanaBamcle` v1 `f93847a1`, 17 KB) yerel olarak derlendi ve `tools/validate_repo.py --preview` geçti (`plugins=21, valid=true`); yayın öncesi orijinal CloudStream + güncel ArcanaDrama Play oynatma kabulü bekliyor.
@@ -16,6 +16,8 @@ Bu dosya eklenti kaynakları ve oynatma kabulünü izler.
 
 
 ## Tamamlananlar
+
+- [x] 2027-01-01 · DramaBox v4 7f75a7089095 orijinal Cloudstream 4.9.1 üzerinde iki dizide ve elle seçilen ikinci bölümde görüntü ve süre ilerletti. Önceki 16 bakım kaynağından biri yayın kabulünü geçti. Yeni kararla Cloudstream oynatma kabulü yeterli. Arcana Play yerel paketi yükleyemedi.
 
 - [x] (Arcana Drama) AnyShort: kaynak ve oynatma kabulü — 10 Kasım2026. Paket3e16234f/54469; native makbuz 09e17ded3c15b5e5f5afb03494439f9903b7e13b75b80766e975b92665a1430a.
 

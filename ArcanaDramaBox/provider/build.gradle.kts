@@ -1,16 +1,9 @@
-import java.util.Properties
 
 plugins { id("com.android.library") }
 android {
  namespace="dev.arcana.dramabox"
  compileSdk=37
- buildFeatures { buildConfig = true }
- val devProps = Properties()
- listOf(rootProject.file("local.properties"), rootProject.file("../../arcanadrama-addons-dev/secrets/provider-defaults.properties")).forEach { f ->
-  if (f.isFile) f.inputStream().use(devProps::load)
- }
- val secretVal = (System.getenv("DRAMABOX_APISHORT_KEY") ?: devProps.getProperty("DRAMABOX_APISHORT_KEY") ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
- defaultConfig { minSdk=26; buildConfigField("String", "DRAMABOX_APISHORT_KEY", "\"$secretVal\"") }
+ defaultConfig { minSdk=26 }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17;targetCompatibility=JavaVersion.VERSION_17 }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17); freeCompilerArgs.addAll("-Xstring-concat=inline", "-opt-in=com.lagradost.cloudstream3.Prerelease") } }

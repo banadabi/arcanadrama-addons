@@ -27,6 +27,7 @@ https://raw.githubusercontent.com/banadabi/arcanadrama-addons/main/repo.json
 | (Arcana Drama) MyDrama | 2 | Türkçe altyazı. |
 | (Arcana Drama) OiDrama | 1 |  |
 | (Arcana Drama) WioShort | 2 | Türkçe dublaj ve Türkçe altyazı. |
+| (Arcana Drama) DramaBox | 4 | Türkçe dublaj. |
 
 ## Lisans
 

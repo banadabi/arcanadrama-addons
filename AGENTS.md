@@ -1,3 +1,7 @@
+# Yayın kabulü · 1 Ocak 2027 son owner kararı
+
+Orijinal Cloudstream üzerinde gerçek görüntü ve zaman ilerlemesi doğrulanan aynı sürüm ve hash, CODE/OPS ile diğer dağıtım kapıları geçilince yayımlanır. Bu karar aşağıdaki iki uygulama şartının yerini alır. Arcana Play sonucu ayrıca kaydedilir. Başarısız kaynaklar bakımda kalır. HTTP yanıtı veya katalog tek başına oynatma kabulü değildir.
+
 # Adlandırma — owner 9 Kasım son talimat
 
 Tüm eklenti liste/README ve uygulama kaynak adları `(Arcana Drama) Eklenti Adı` önekiyle başlar. Bu, aşağıdaki parantezsiz görünür önek kararını aşar. Tam kaynak domaini kullanılmaz; açıklamalar yalnız doğrulanmış dil bilgisi taşır. Eski doğru API adları/binaryler korunur; Cix runtime ad düzeltmesi yeni exact sürümdür.
